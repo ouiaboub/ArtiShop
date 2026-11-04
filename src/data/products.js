@@ -48,6 +48,14 @@ const products = [
     price: 45,
     stock: 50,
     description: "Savon noir traditionnel à l'huile d'olive et à l'eucalyptus."
+  },
+  {
+    id:7,
+    name: "Bebouches brodees de Fes",
+    category: "Maroquinerie",
+    price: 220,
+    stock: 12,
+    description: "Babouches en cuir brodées à la main, motifs traditionnels."
   }
 ];
 
