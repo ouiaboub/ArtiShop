@@ -56,7 +56,16 @@ const products = [
     price: 220,
     stock: 12,
     description: "Babouches en cuir brodées à la main, motifs traditionnels."
+  },
+    {
+    id:8,
+    name: "pouf en cuir de marrakech",
+    category: "Maroquinerie",
+    price: 350,
+    stock: 6,
+    description: "pouf en cuir  motifs traditionnels."
   }
+ 
 ];
 
 module.exports = products;
