@@ -1,12 +1,15 @@
 {
   "name": "artishop",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "ArtiShop : boutique en ligne de produits artisanaux (projet fil rouge DevOps)",
   "main": "src/server.js",
   "scripts": {
     "start": "node src/server.js",
     "dev": "node --watch src/server.js",
-    "test": "node --test"
+    "test": "mocha \"test/**/*.test.js\"",
+    "test:unit": "mocha \"test/unit/**/*.test.js\"",
+    "test:integration": "mocha \"test/integration/**/*.test.js\"",
+    "coverage": "c8 --check-coverage --lines 80 --reporter=text npm test"
   },
   "engines": {
     "node": ">=18"
@@ -14,5 +17,12 @@
   "license": "MIT",
   "dependencies": {
     "express": "^4.21.2"
+  },
+  "devDependencies": {
+    "c8": "^12.0.0",
+    "chai": "^4.5.0",
+    "mocha": "^12.0.3",
+    "sinon": "^22.1.0",
+    "supertest": "^7.3.2"
   }
 }

@@ -15,3 +15,8 @@ Thumbs.db
 # Éditeurs
 .vscode/
 .idea/
+
+# Rapports de test et livrables
+coverage/
+dist/
+.artishop.pid

@@ -1,10 +1,14 @@
 const express = require("express");
 const path = require("path");
 const products = require("./data/products");
+const { verifierQuantite, sousTotal, calculerTotal } = require("./panier");
+const { passerCommande } = require("./commande");
+const passerelle = require("./paiement");
 
 // Crée une nouvelle application avec un panier vide.
 // Une fonction plutôt qu'une variable globale : chaque test part d'un état propre.
-function createApp() {
+// options.paiement : service de paiement (par défaut la passerelle ; en test, un stub).
+function createApp({ paiement = passerelle } = {}) {
   const app = express();
   const cart = new Map(); // productId -> quantity
 
@@ -15,6 +19,16 @@ function createApp() {
   app.get("/health", (req, res) => {
     res.json({ status: "ok" });
   });
+  // Frais de livraison : /api/delivery?city=Rabat
+  const deliveryFees = require("./data/delivery");
+  app.get("/api/delivery", (req, res) => {
+    const fee = deliveryFees[req.query.city];
+    if (fee === undefined) {
+      return res.status(404).json({ error: "Ville non desservie" });
+    }
+    res.json({ city: req.query.city, fee });
+  });
+
 
   // Catalogue, avec filtre optionnel par catégorie : /api/products?category=Poterie
   app.get("/api/products", (req, res) => {
@@ -34,20 +48,25 @@ function createApp() {
     res.json(product);
   });
 
-  // Contenu du panier avec le total
-  function cartSummary() {
-    const items = [...cart.entries()].map(([productId, quantity]) => {
+  // Lignes du panier, au format attendu par panier.js : [{ price, quantity }]
+  function lignesDuPanier() {
+    return [...cart.entries()].map(([productId, quantity]) => {
       const product = products.find((p) => p.id === productId);
-      return {
-        productId,
-        name: product.name,
-        unitPrice: product.price,
-        quantity,
-        subtotal: product.price * quantity
-      };
+      return { productId, name: product.name, price: product.price, quantity };
     });
-    const total = items.reduce((sum, item) => sum + item.subtotal, 0);
-    return { items, total };
+  }
+
+  // Contenu du panier avec le total (hors remise et livraison)
+  function cartSummary() {
+    const lignes = lignesDuPanier();
+    const items = lignes.map((l) => ({
+      productId: l.productId,
+      name: l.name,
+      unitPrice: l.price,
+      quantity: l.quantity,
+      subtotal: l.price * l.quantity
+    }));
+    return { items, total: sousTotal(lignes) };
   }
 
   app.get("/api/cart", (req, res) => {
@@ -68,8 +87,10 @@ function createApp() {
     }
 
     const newQuantity = (cart.get(productId) || 0) + quantity;
-    if (newQuantity > product.stock) {
-      return res.status(400).json({ error: "Stock insuffisant" });
+    try {
+      verifierQuantite(newQuantity, product.stock);
+    } catch (e) {
+      return res.status(400).json({ error: e.message });
     }
 
     cart.set(productId, newQuantity);
@@ -84,6 +105,36 @@ function createApp() {
     }
     cart.delete(productId);
     res.json(cartSummary());
+  });
+
+  // Total à payer : remises et livraison. Corps : { "city": "Rabat", "codes": ["RAMADAN20"] }
+  app.post("/api/cart/total", (req, res) => {
+    const { city, codes = [] } = req.body;
+    try {
+      const lignes = lignesDuPanier();
+      res.json({ subtotal: sousTotal(lignes), total: calculerTotal(lignes, { ville: city, codes }) });
+    } catch (e) {
+      res.status(400).json({ error: e.message });
+    }
+  });
+
+  // Passer commande : paie le total puis vide le panier
+  app.post("/api/orders", async (req, res) => {
+    const { city, codes = [] } = req.body;
+    const lignes = lignesDuPanier();
+    if (lignes.length === 0) {
+      return res.status(400).json({ error: "Le panier est vide" });
+    }
+    try {
+      const commande = await passerCommande(lignes, { ville: city, codes }, paiement);
+      if (commande.statut === "PAYEE") {
+        cart.clear();
+        return res.status(201).json(commande);
+      }
+      res.status(402).json(commande);
+    } catch (e) {
+      res.status(400).json({ error: e.message });
+    }
   });
 
   return app;
