@@ -48,4 +48,12 @@ describe("Panier – calculerTotal", () => {
     const total = calculerTotal([{ ...tajine, quantity: 4 }], { ville: "Rabat" });
     expect(total).to.equal(1000);
   });
+
+  it("TC07 n'applique RAMADAN20 qu'une seule fois (2 tajines, Rabat, RAMADAN20 ×2 → 435)", () => {
+    const total = calculerTotal([{ ...tajine, quantity: 2 }], {
+      ville: "Rabat",
+      codes: ["RAMADAN20", "RAMADAN20"]
+    });
+    expect(total).to.equal(435); // 500 × 0,8 + 35, et non 500 × 0,8 × 0,8 + 35
+  });
 });
