@@ -1,0 +1,86 @@
+npm run test:unit
+
+> artishop@1.1.0 test:unit
+> mocha "test/unit/**/*.test.js"
+
+
+
+  Commande – paiement simulé (stub)
+    ✔ paiement accepté : statut PAYEE et débit de 535 MAD
+    ✔ paiement refusé : statut REFUSEE
+
+  Panier – verifierQuantite (stock du tajine : 12)
+    ✔ TC01 refuse une quantité de 0 (limite basse invalide)
+    ✔ TC02 accepte une quantité de 1 (limite basse valide)
+    ✔ TC03 accepte une quantité de 12 (limite haute valide)
+    ✔ TC04 refuse une quantité de 13 : stock insuffisant (limite haute invalide)
+
+  Panier – calculerTotal
+    ✔ applique RAMADAN20 (−20 %)
+    ✔ TC05 facture la livraison sous 1 000 MAD (2 tajines, Rabat → 535)
+    ✔ TC06 offre la livraison dès 1 000 MAD (4 tajines, Rabat → 1 000)
+    1) TC07 n'applique RAMADAN20 qu'une seule fois (2 tajines, Rabat, RAMADAN20 ×2 → 435)
+
+
+  9 passing (9ms)
+  1 failing
+
+  1) Panier – calculerTotal
+       TC07 n'applique RAMADAN20 qu'une seule fois (2 tajines, Rabat, RAMADAN20 ×2 → 435):
+
+      AssertionError: expected 355 to equal 435
+      + expected - actual
+
+      -355
+      +435
+      
+      at Context.<anonymous> (test/unit/panier.test.js:57:22)
+      at process.processImmediate (node:internal/timers:484:21)
+
+
+
+make: *** [Makefile:81: test-unit] Error 1
+npm run test:unit
+
+> artishop@1.1.0 test:unit
+> mocha "test/unit/**/*.test.js"
+
+
+
+  Commande – paiement simulé (stub)
+    ✔ paiement accepté : statut PAYEE et débit de 535 MAD
+    ✔ paiement refusé : statut REFUSEE
+
+  Panier – verifierQuantite (stock du tajine : 12)
+    ✔ TC01 refuse une quantité de 0 (limite basse invalide)
+    ✔ TC02 accepte une quantité de 1 (limite basse valide)
+    ✔ TC03 accepte une quantité de 12 (limite haute valide)
+    ✔ TC04 refuse une quantité de 13 : stock insuffisant (limite haute invalide)
+
+  Panier – calculerTotal
+    ✔ applique RAMADAN20 (−20 %)
+    ✔ TC05 facture la livraison sous 1 000 MAD (2 tajines, Rabat → 535)
+    ✔ TC06 offre la livraison dès 1 000 MAD (4 tajines, Rabat → 1 000)
+    ✔ TC07 n'applique RAMADAN20 qu'une seule fois (2 tajines, Rabat, RAMADAN20 ×2 → 435)
+
+
+  10 passing (7ms)
+
+npm run test:integration
+
+> artishop@1.1.0 test:integration
+> mocha "test/integration/**/*.test.js"
+
+
+
+  API ArtiShop (intégration : routes + règles métier)
+    ✔ GET /health répond ok
+    ✔ GET /api/products renvoie le catalogue
+    ✔ POST /api/cart/total applique RAMADAN20 et la livraison
+
+
+  3 passing (41ms)
+
+mkdir -p dist
+tar -czf dist/artishop-1.1.0.tar.gz src public package.json package-lock.json README.md
+Archive créée : dist/artishop-1.1.0.tar.gz
